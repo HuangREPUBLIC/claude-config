@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 从上游更新 skills/ 里已有的 skill。只更新，不新增、不删除。
+# 从上游更新 skills/ 里已有的 skill。不新增、不删除 skill（design-md 里的品牌会新增）。
 # 跑完用 git diff 看改了什么，再提交。
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -31,15 +31,8 @@ sync affaan-m/everything-claude-code skills \
   strategic-compact liquid-glass-design
 sync mattpocock/skills skills/productivity grill-me grilling
 
-# design-md 的 SKILL.md 是自己写的，只更新已有品牌的 references
+# design-md 的 SKILL.md 是自己写的：references 跟上游同步，新品牌自动加进索引表
 git clone -q --depth 1 https://github.com/VoltAgent/awesome-design-md "$tmp/repo"
-for f in skills/design-md/references/*.md; do
-  b=$(basename "$f" .md)
-  if [ -f "$tmp/repo/design-md/$b/DESIGN.md" ]; then
-    cp "$tmp/repo/design-md/$b/DESIGN.md" "$f"
-  else
-    echo "警告：awesome-design-md 里没有 $b 了，保留现有版本" >&2
-  fi
-done
+python3 scripts/update-design-md.py "$tmp/repo/design-md" skills/design-md
 
 git status --short skills

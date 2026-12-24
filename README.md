@@ -2,7 +2,7 @@
 
 记「装了什么、从哪装」。自己加的 skill 直接放在本仓库的 `skills/` 里，其余都从网上装。
 
-更新于 2026-12-24（skill 已跟上游同步；插件版本还是 2026-11-19 记的）。插件版本：OMC 5.8.4（固定版本，见下）、ponytail 5.3.3、taste-skill 2.5.1、ECC 2.2.3（停用）。
+更新于 2026-12-24（skill 已跟上游同步；除 OMC 外，插件版本还是 2026-11-19 记的）。插件版本：OMC 5.29.0（固定版本，见下）、ponytail 5.3.3、taste-skill 2.5.1、ECC 2.2.3（停用）。
 
 ## 装了什么
 
@@ -24,7 +24,7 @@
 | animation-vocabulary、apple-design、emil-design-eng、find-animation-opportunities、improve-animations、pick-ui-library、review-animations、write-swift、mobile-native | [emilkowalski/skills](https://github.com/emilkowalski/skills) 的 `skills/`。write-swift 给 Climb（Swift 6 并发、性能、Swift Testing），mobile-native 给手机上用的网页系统 |
 | minimalist-ui、redesign-existing-projects | taste-skill 1.0.0 的 `skills/minimalist-skill`、`skills/redesign-skill`。上游 2.5 已删，以后不用再更新 |
 | make-interfaces-feel-better、frontend-design-direction、accessibility、strategic-compact、liquid-glass-design | ECC 的 `skills/` 目录 |
-| design-md | 照 [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md) 整理的（74 个大厂的 DESIGN.md） |
+| design-md | 照 [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md) 整理的（134 个品牌的 DESIGN.md） |
 | grill-me、grilling | [mattpocock/skills](https://github.com/mattpocock/skills) 的 `skills/productivity/`（只挑了这两个，没装整套）。动手前输入 `/grill-me`，让 AI 一轮轮盘问方案，每题带推荐答案 |
 
 自己加的 agent：本仓库 `agents/` 下 3 个，从 [msitarzewski/agency-agents](https://github.com/msitarzewski/agency-agents) 挑的，补 OMC 没有的产品和用户视角。`name` 改成了小写加短横线，颜色改成颜色名。
@@ -39,7 +39,7 @@ docx、pdf、pptx、xlsx、skill-creator，以及 `skills/synced` 里的，都�
 
 ### 自动更新 skill
 
-`.github/workflows/update-skills.yml` 每周一跑 `scripts/update-skills.sh`，上游有变化就开一个 PR，看过再合并。要先在仓库 Settings → Actions → General 里勾上 “Allow GitHub Actions to create and approve pull requests”。只更新已有的 skill，不新增也不删除；minimalist-ui、redesign-existing-projects 上游已删，不更新。加了新 skill 记得也写进脚本。
+`.github/workflows/update-skills.yml` 每周一跑 `scripts/update-skills.sh`，上游有变化就开一个 PR，看过再合并。要先在仓库 Settings → Actions → General 里勾上 “Allow GitHub Actions to create and approve pull requests”。只更新已有的 skill，不新增也不删除（design-md 例外，上游的新品牌会自动加进来）；minimalist-ui、redesign-existing-projects 上游已删，不更新。加了新 skill 记得也写进脚本。
 
 合并后在本机的仓库目录里跑，更新才会生效：
 
@@ -77,7 +77,7 @@ rsync -a --delete --exclude .DS_Store ~/.claude/agents/ agents/
    claude plugin disable ecc@ecc
    ```
 
-   OMC 的插件来源默认跟着 GitHub 的 main 分支走，main 上可能是没正式发布的版本（2026-11 的 5.8.6 就缺了 `bridge/*.cjs` 和 `dist/`，见 [#5027](https://github.com/Yeachan-Heo/oh-my-claudecode/issues/5027)）。所以固定到正式发布的版本：在 `~/.claude/settings.json` 的 `extraKnownMarketplaces.omc.source` 里加 `"ref": "v5.8.4"`（`~/.claude/plugins/known_marketplaces.json` 里同一项也加），再跑 `claude plugin marketplace update omc`，然后卸载重装 OMC。以后要升级，先到 [Releases](https://github.com/Yeachan-Heo/oh-my-claudecode/releases) 确认新版本已经正式发布，再改这个 `ref`。
+   OMC 的插件来源默认跟着 GitHub 的 main 分支走，main 上可能是没正式发布的版本（2026-11 的 5.8.6 就缺了 `bridge/*.cjs` 和 `dist/`，见 [#5027](https://github.com/Yeachan-Heo/oh-my-claudecode/issues/5027)）。所以固定到正式发布的版本：在 `~/.claude/settings.json` 的 `extraKnownMarketplaces.omc.source` 里加 `"ref": "v5.29.0"`（`~/.claude/plugins/known_marketplaces.json` 里同一项也加），再跑 `claude plugin marketplace update omc`，然后卸载重装 OMC。以后要升级，先到 [Releases](https://github.com/Yeachan-Heo/oh-my-claudecode/releases) 确认新版本已经正式发布，再改这个 `ref`。
 
 2. 在 Claude Code 里跑一次 `/oh-my-claudecode:omc-setup`，它会写好全局 `CLAUDE.md` 和 HUD 状态栏。
 3. `~/.claude/settings.json` 里补两项：`"effortLevel": "high"`，`"env": { "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1" }`（OMC 的 team 功能要用）。
