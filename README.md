@@ -2,7 +2,7 @@
 
 记「装了什么、从哪装」。自己加的 skill 直接放在本仓库的 `skills/` 里，其余都从网上装。
 
-更新于 2026-11-19。插件版本：OMC 5.8.4（固定版本，见下）、ponytail 5.3.3、taste-skill 2.5.1、ECC 2.2.3（停用）。
+更新于 2026-12-24（skill 已跟上游同步；插件版本还是 2026-11-19 记的）。插件版本：OMC 5.8.4（固定版本，见下）、ponytail 5.3.3、taste-skill 2.5.1、ECC 2.2.3（停用）。
 
 ## 装了什么
 
@@ -36,6 +36,20 @@
 | persona-walkthrough | `design/design-persona-walkthrough.md` | 扮演某个用户逐屏走一遍页面，偏营销落地页的转化分析 |
 
 docx、pdf、pptx、xlsx、skill-creator，以及 `skills/synced` 里的，都跟着 claude.ai 账号走，登录就有。
+
+### 自动更新 skill
+
+`.github/workflows/update-skills.yml` 每周一跑 `scripts/update-skills.sh`，上游有变化就开一个 PR，看过再合并。要先在仓库 Settings → Actions → General 里勾上 “Allow GitHub Actions to create and approve pull requests”。只更新已有的 skill，不新增也不删除；minimalist-ui、redesign-existing-projects 上游已删，不更新。加了新 skill 记得也写进脚本。
+
+合并后在本机的仓库目录里跑，更新才会生效：
+
+```bash
+git pull && cp -R skills/. ~/.claude/skills/
+```
+
+### 本机改动存回仓库
+
+先跑完上面那条再跑下面的，不然本机的旧版本会盖掉仓库里的更新。
 
 本机的 skill 或 agent 有增减时，在仓库目录里跑一下再提交：
 
