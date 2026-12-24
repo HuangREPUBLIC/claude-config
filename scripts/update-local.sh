@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# 在自己电脑上跑：把本仓库的 skill、agent 装到本机，插件全部升到最新。
+# 跑完重启 Claude Code，再跑一次 /oh-my-claudecode:omc-setup。
+set -euo pipefail
+cd "$(dirname "$0")/.."
+conf=${CLAUDE_CONFIG_DIR:-$HOME/.claude}
+
+mkdir -p "$conf/skills" "$conf/agents"
+cp -R skills/. "$conf/skills/"
+cp agents/*.md "$conf/agents/"
+
+# OMC 固定在 npm 上的最新正式版（main 分支可能是没发布的半成品）
+ver=$(npm view oh-my-claude-sisyphus version)
+for f in bridge/cli.cjs dist/index.js; do
+  curl -fsS -o /dev/null "https://raw.githubusercontent.com/Yeachan-Heo/oh-my-claudecode/v$ver/$f" ||
+    { echo "OMC v$ver 缺 $f，先不升级插件" >&2; exit 1; }
+done
+node - "v$ver" "$conf/settings.json" "$conf/plugins/known_marketplaces.json" <<'JS'
+const fs = require("fs");
+const [ref, settings, known] = process.argv.slice(2);
+for (const [file, pick] of [
+  [settings, (d) => d.extraKnownMarketplaces?.omc],
+  [known, (d) => d.omc],
+]) {
+  if (!fs.existsSync(file)) continue;
+  const data = JSON.parse(fs.readFileSync(file, "utf8"));
+  const source = pick(data)?.source;
+  if (!source || source.ref === ref) continue;
+  source.ref = ref;
+  fs.copyFileSync(file, file + ".bak");
+  fs.writeFileSync(file, JSON.stringify(data, null, 2) + "\n");
+}
+JS
+
+claude plugin marketplace update
+for p in oh-my-claudecode@omc ponytail@ponytail taste-skill@taste-skill ecc@ecc; do
+  claude plugin update "$p" || echo "警告：$p 没更新成功" >&2
+done
+claude plugin list
