@@ -394,3 +394,4 @@ You can turn strict checking back off and ship; every fix you made is a genuine 
 | Diagnostics in shipping code       | `Logger` + a correlation ID     | `print`                                   |
 | Deciding to optimize               | Instruments on a profiled test  | intuition                                 |
 
+测试用，会被自动更新还原
