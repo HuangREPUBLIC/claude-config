@@ -5,15 +5,25 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 conf=${CLAUDE_CONFIG_DIR:-$HOME/.claude}
 
+# 网络偶尔会断，最多试 3 次；提示走 stderr，不混进 $(...) 的结果
+retry() {
+  local n
+  for n in 1 2 3; do
+    "$@" && return
+    [ "$n" = 3 ] || { echo "第 $n 次失败，5 秒后重试：$*" >&2; sleep 5; }
+  done
+  return 1
+}
+
 mkdir -p "$conf/skills" "$conf/agents"
 cp -R skills/. "$conf/skills/"
 cp agents/*.md "$conf/agents/"
 
 # OMC 固定在 npm 上的最新正式版（main 分支可能是没发布的半成品）
-ver=$(npm view oh-my-claude-sisyphus version)
+ver=$(retry npm view oh-my-claude-sisyphus version)
 for f in bridge/cli.cjs dist/index.js; do
-  curl -fsS -o /dev/null "https://raw.githubusercontent.com/Yeachan-Heo/oh-my-claudecode/v$ver/$f" ||
-    { echo "OMC v$ver 缺 $f，先不升级插件" >&2; exit 1; }
+  retry curl -fsSI -o /dev/null "https://raw.githubusercontent.com/Yeachan-Heo/oh-my-claudecode/v$ver/$f" ||
+    { echo "OMC v$ver 缺 $f，或网络不通，先不升级插件" >&2; exit 1; }
 done
 node - "v$ver" "$conf/settings.json" "$conf/plugins/known_marketplaces.json" <<'JS'
 const fs = require("fs");
@@ -32,8 +42,8 @@ for (const [file, pick] of [
 }
 JS
 
-claude plugin marketplace update
+retry claude plugin marketplace update
 for p in oh-my-claudecode@omc ponytail@ponytail taste-skill@taste-skill ecc@ecc; do
-  claude plugin update "$p" || echo "警告：$p 没更新成功" >&2
+  retry claude plugin update "$p" || echo "警告：$p 没更新成功" >&2
 done
 claude plugin list
