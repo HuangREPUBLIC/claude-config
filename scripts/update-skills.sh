@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 从上游更新 skills/ 里已有的 skill。不新增、不删除 skill（design-md 里的品牌会新增）。
+# 从上游更新 skills/、agents/ 里已有的内容。不新增、不删除 skill（design-md 里的品牌会新增）。
 # 跑完用 git diff 看改了什么，再提交。
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -35,4 +35,25 @@ sync mattpocock/skills skills/productivity grill-me grilling
 git clone -q --depth 1 https://github.com/VoltAgent/awesome-design-md "$tmp/repo"
 python3 scripts/update-design-md.py "$tmp/repo/design-md" skills/design-md
 
-git status --short skills
+rm -rf "$tmp/repo"
+
+# agent 的 name、color 是自己改过的，保留；其余跟上游
+git clone -q --depth 1 https://github.com/msitarzewski/agency-agents "$tmp/repo"
+agent() {
+  local dst="agents/$1.md" src="$tmp/repo/$2"
+  if [ ! -f "$src" ]; then
+    echo "警告：agency-agents 里没有 $2 了，保留现有版本" >&2
+    return
+  fi
+  awk -v name="$(grep -m1 '^name:' "$dst")" -v color="$(grep -m1 '^color:' "$dst")" '
+    /^---$/ { fence++ }
+    fence == 1 && /^name:/ { print name; next }
+    fence == 1 && /^color:/ { print color; next }
+    { print }' "$src" > "$tmp/agent.md"
+  cat "$tmp/agent.md" > "$dst"
+}
+agent product-manager product/product-manager.md
+agent ux-researcher design/design-ux-researcher.md
+agent persona-walkthrough design/design-persona-walkthrough.md
+
+git status --short skills agents
