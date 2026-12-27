@@ -2,7 +2,7 @@
 
 记「装了什么、从哪装」。自己加的 skill 直接放在本仓库的 `skills/` 里，其余都从网上装。
 
-更新于 2026-12-24。插件最新版本：OMC 5.29.0（固定版本，见下）、ponytail 5.4.0、taste-skill 2.6.0、ECC 2.2.3（停用）。
+更新于 2026-12-27。插件最新版本：OMC 5.29.0（固定版本，见下）、ponytail 5.4.0、taste-skill 2.6.0、ECC 2.2.3（停用）。
 
 ## 装了什么
 
@@ -37,6 +37,10 @@
 
 docx、pdf、pptx、xlsx、skill-creator，以及 `skills/synced` 里的，都跟着 claude.ai 账号走，登录就有。
 
+### 全局规则
+
+自己的偏好（中文交流、怎么做事、质量、授权）写在本仓库 `rules/personal.md`，对应本机 `~/.claude/rules/personal.md`。`~/.claude/CLAUDE.md` 留空：OMC 那一大段是插件说明书，会让小活也去派 agent，2026-12-27 清掉了。`~/.claude/.omc-config.json` 里的 `"claudeMdEnabled": false` 让 `omc-setup` 不再把它写回来。
+
 ### 自动更新
 
 `.github/workflows/update-skills.yml` 每周一跑 `scripts/update-skills.sh`，上游有变化就开一个 PR，看过再合并。要先在仓库 Settings → Actions → General 里勾上 “Allow GitHub Actions to create and approve pull requests”。只更新已有的 skill 和 agent，不新增也不删除（design-md 例外，上游的新品牌会自动加进来）；minimalist-ui、redesign-existing-projects 上游已删，不更新。加了新 skill 记得也写进脚本。
@@ -53,7 +57,7 @@ git pull && scripts/update-local.sh
 
 先跑完上面那条再跑下面的，不然本机的旧版本会盖掉仓库里的更新。
 
-本机的 skill 或 agent 有增减时，在仓库目录里跑一下再提交：
+本机的 skill、agent 有增减，或者改了全局规则时，在仓库目录里跑一下再提交：
 
 ```bash
 rsync -a --delete --exclude synced --exclude learned --exclude .DS_Store ~/.claude/skills/ skills/
@@ -61,6 +65,10 @@ rsync -a --delete --exclude synced --exclude learned --exclude .DS_Store ~/.clau
 
 ```bash
 rsync -a --delete --exclude .DS_Store ~/.claude/agents/ agents/
+```
+
+```bash
+cp ~/.claude/rules/personal.md rules/
 ```
 
 ## 一、换电脑（还用 Claude Code）
@@ -81,9 +89,15 @@ rsync -a --delete --exclude .DS_Store ~/.claude/agents/ agents/
 
    OMC 的插件来源默认跟着 GitHub 的 main 分支走，main 上可能是没正式发布的版本（2026-11 的 5.8.6 就缺了 `bridge/*.cjs` 和 `dist/`，见 [#5027](https://github.com/Yeachan-Heo/oh-my-claudecode/issues/5027)）。所以固定到正式发布的版本：在 `~/.claude/settings.json` 的 `extraKnownMarketplaces.omc.source` 里加 `"ref": "v5.29.0"`（`~/.claude/plugins/known_marketplaces.json` 里同一项也加），再跑 `claude plugin marketplace update omc` 和 `claude plugin update oh-my-claudecode@omc`。以后升级直接跑 `scripts/update-local.sh`，它会自己查最新正式版、改这个 `ref`。
 
-2. 在 Claude Code 里跑一次 `/oh-my-claudecode:omc-setup`，它会写好全局 `CLAUDE.md` 和 HUD 状态栏。
+2. 先关掉 OMC 写全局 `CLAUDE.md`（新电脑上还没有这个文件；已经有的话只加这一项，别整个覆盖）：
+
+   ```bash
+   echo '{ "claudeMdEnabled": false }' > ~/.claude/.omc-config.json
+   ```
+
+   再在 Claude Code 里跑一次 `/oh-my-claudecode:omc-setup`，它会装好 HUD 状态栏。
 3. `~/.claude/settings.json` 里补两项：`"effortLevel": "high"`，`"env": { "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1" }`（OMC 的 team 功能要用）。
-4. 拷 skill 和 agent（在本仓库目录里跑）：
+4. 拷 skill、agent 和全局规则（在本仓库目录里跑）：
 
    ```bash
    mkdir -p ~/.claude/skills && cp -R skills/. ~/.claude/skills/
@@ -93,6 +107,10 @@ rsync -a --delete --exclude .DS_Store ~/.claude/agents/ agents/
    mkdir -p ~/.claude/agents && cp agents/*.md ~/.claude/agents/
    ```
 
+   ```bash
+   mkdir -p ~/.claude/rules && cp rules/*.md ~/.claude/rules/
+   ```
+
 ## 二、换成 Codex
 
 - **自己的 skill**：SKILL.md 格式是通用的，把本仓库 `skills/` 下的 19 个文件夹拷到 `~/.codex/skills/` 就能用。
@@ -100,7 +118,7 @@ rsync -a --delete --exclude .DS_Store ~/.claude/agents/ agents/
 - **ECC**：有官方 Codex 版，可以直接装。常用的 5 个 skill 已经跟着第一条拷过去了，所以一般不用装整个 ECC。
 - **taste-skill**：2.6 是 SKILL.md 加脚本，把上游仓库 `skills/` 下的文件夹拷进 `~/.codex/skills/` 就能用。minimalist-ui、redesign-existing-projects 已在本仓库 `skills/` 里，跟第一条一起拷过去。
 - **OMC**：只能在 Claude Code 里用。同一个作者做了 Codex 版 [oh-my-codex](https://github.com/Yeachan-Heo/oh-my-codex)（OmX），功能类似（钩子、agent 团队、HUD），但是另一个项目，得重新配。
-- **全局规则**：Codex 读的是 `~/.codex/AGENTS.md`。`~/.claude/CLAUDE.md` 里 OMC 那一大段是给 Claude Code 编排 agent 用的，不要照搬，只挑通用的偏好写进去，比如用中文交流。
+- **全局规则**：Codex 读的是 `~/.codex/AGENTS.md`。把本仓库 `rules/personal.md` 的内容拷进去就行，OMC 那一大段是给 Claude Code 用的，不要照搬。
 - **自动模式规则、状态栏、ECC 钩子**：Codex 没有对应的东西，不迁。
 
 在本仓库目录里跑：
