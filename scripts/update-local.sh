@@ -48,10 +48,15 @@ for (const [file, pick] of [
 }
 JS
 
-retry claude plugin marketplace update
+# 一个一个来：四个一起下会互相抢网速，超过默认的 2 分钟就全断
+export CLAUDE_CODE_PLUGIN_GIT_TIMEOUT_MS=600000
+failed=0
+try() { retry "$@" || { echo "警告：没成功：$*" >&2; failed=1; }; }
 for p in oh-my-claudecode@omc ponytail@ponytail taste-skill@taste-skill swift-lsp@claude-plugins-official; do
-  retry claude plugin update "$p" || echo "警告：$p 没更新成功" >&2
+  try claude plugin marketplace update "${p#*@}"
+  try claude plugin update "$p"
 done
 # 审查大改动时用来列文件；它自己的后台升级在 review-rules 里关了，在这里升
-retry npm install -g --no-audit --no-fund @alibaba-group/open-code-review@latest || echo "警告：ocr 没更新成功" >&2
+try npm install -g --no-audit --no-fund @alibaba-group/open-code-review@latest
 claude plugin list
+exit "$failed"
