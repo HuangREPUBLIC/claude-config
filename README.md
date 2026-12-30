@@ -44,23 +44,28 @@ docx、pdf、pptx、xlsx、skill-creator，以及 `skills/synced` 里的，都�
 
 `rules/skills.md` 管自动分配：先看活是小、中、大，再按类型（界面、动效、iOS、审查）挑 skill。加了新 skill，要在里面写一行什么时候用。`pick-ui-library`、`review-animations` 上游设成只能手动调用，更新脚本会去掉这个限制。
 
-代码审查看过 [open-code-review](https://github.com/alibaba/open-code-review)，没装：完整版要另接模型，免费版只是列文件加清单。取了「每个文件都要看」和部分 PHP、Swift 检查点，写进了 `review-rules`。
+代码审查：装了 [open-code-review](https://github.com/alibaba/open-code-review)（命令 `ocr`）的免费版，只在大改动时用 `ocr delegate` 列出该看哪些文件，标准还是 `review-rules`。不用 `ocr review`、`ocr scan`，那两个要另接付费模型。它的 skill 没装，免得多一个审查入口。
 
 ### 自动更新
 
-`.github/workflows/update-skills.yml` 每周一跑 `scripts/update-skills.sh`，上游有变化就开一个 PR，看过再合并。要先在仓库 Settings → Actions → General 里勾上 “Allow GitHub Actions to create and approve pull requests”。只更新已有的 skill 和 agent，不新增也不删除（design-md 例外，上游的新品牌会自动加进来）；minimalist-ui、redesign-existing-projects 上游已删，不更新。加了新 skill 记得也写进脚本。
+全自动，不用管：
 
-合并后在本机的仓库目录里跑，更新才会生效。它会把 skill、agent 拷到本机，并把四个插件都升到最新（OMC 升到 npm 上的最新正式版）：
+- **每周一**，GitHub 上的 `update-skills.yml` 从上游同步 skill 和 agent，开 PR 并自动合并。只更新已有的，不新增也不删除（design-md 例外，新品牌会自动加）。minimalist-ui、redesign-existing-projects 上游已删，不更新。加了新 skill 记得写进 `scripts/update-skills.sh`。
+- **每天 12:30**，本机拉最新的仓库，装 skill 和 agent，升级插件和 `ocr`。新开的会话才生效。没成功会弹通知，日志在 `~/Library/Logs/claude-config-update.log`。
+
+`ui-rules`、`review-rules` 和 `rules/` 是自己写的，自动更新不会盖掉本机的版本，也不会自动传上来。
+
+更新后不对劲：skill 在对应的 PR 里点 Revert；想先停掉，跑 `launchctl bootout gui/$(id -u)/claude-config-update`。
+
+换电脑后要跑一次才会打开（在仓库目录里）：
 
 ```bash
-git pull && scripts/update-local.sh
+scripts/auto-update-on.sh
 ```
-
-跑完重启 Claude Code，再跑一次 `/oh-my-claudecode:omc-setup`。
 
 ### 本机改动存回仓库
 
-先跑完上面那条再跑下面的，不然本机的旧版本会盖掉仓库里的更新。
+先跑 `git pull && scripts/update-local.sh` 再跑下面的，不然本机的旧版本会盖掉仓库里的更新。
 
 本机的 skill、agent 有增减，或者改了全局规则时，在仓库目录里跑一下再提交：
 
@@ -115,6 +120,14 @@ cp ~/.claude/rules/*.md rules/
    ```bash
    mkdir -p ~/.claude/rules && cp rules/*.md ~/.claude/rules/
    ```
+
+5. 装 `ocr`（审查大改动时列文件用，不用配模型）：
+
+   ```bash
+   npm install -g @alibaba-group/open-code-review
+   ```
+
+6. 打开自动更新：`scripts/auto-update-on.sh`。
 
 ## 二、换成 Codex
 
