@@ -49,7 +49,7 @@ for (const [file, pick] of [
 JS
 
 retry claude plugin marketplace update
-for p in oh-my-claudecode@omc ponytail@ponytail taste-skill@taste-skill ecc@ecc swift-lsp@claude-plugins-official; do
+for p in oh-my-claudecode@omc ponytail@ponytail taste-skill@taste-skill swift-lsp@claude-plugins-official; do
   retry claude plugin update "$p" || echo "警告：$p 没更新成功" >&2
 done
 # 审查大改动时用来列文件；它自己的后台升级在 review-rules 里关了，在这里升
