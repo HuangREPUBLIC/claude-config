@@ -2,7 +2,7 @@
 
 记「装了什么、从哪装」。自己加的 skill 直接放在本仓库的 `skills/` 里，其余都从网上装。
 
-更新于 2026-12-30。插件最新版本：OMC 5.29.0（固定版本，见下）、ponytail 5.4.0、taste-skill 2.6.0、ECC 2.2.3（停用）。
+更新于 2026-12-30。插件最新版本：OMC 5.29.0（固定版本，见下）、ponytail 5.4.0、taste-skill 2.6.0。
 
 ## 装了什么
 
@@ -11,9 +11,8 @@
 | oh-my-claudecode（OMC） | [Yeachan-Heo/oh-my-claudecode](https://github.com/Yeachan-Heo/oh-my-claudecode) | 启用 | agent 分工（executor、code-reviewer）、HUD 状态栏、ai-slop-cleaner |
 | ponytail | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) | 启用 | 只写需要的代码，能少写就少写 |
 | taste-skill | [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill) | 启用 | 2.6 有 `taste-skill`（做网站、落地页、网页 dashboard）和 `taste-copywriting`（写文案）两个（带 Stop 钩子和 Chrome 检查脚本）；以前的 minimalist、redesign 已拷进本仓库 `skills/` |
-| ECC | [affaan-m/everything-claude-code](https://github.com/affaan-m/everything-claude-code) | **停用** | 284 个 skill 加一大堆钩子，太重；常用的 5 个 skill 单独拷出来了 |
 
-不装的：superpowers（2026-11-19 卸了，跟 OMC 重复：头脑风暴、写计划、调试、验证 OMC 都有，两套一起开还会多加载一大段启动说明）；graphify（项目都在 2 万行以内，LSP 够用）；agency-agents 整套（跟 OMC 的 agent 重复，只挑了 3 个，见下面）。
+不装的：ECC（284 个 skill 加一大堆钩子，太重；2026-12-30 卸了，常用的 5 个 skill 早就拷进本仓库）；superpowers（2026-11-19 卸了，跟 OMC 重复：头脑风暴、写计划、调试、验证 OMC 都有，两套一起开还会多加载一大段启动说明）；graphify（项目都在 2 万行以内，LSP 够用）；agency-agents 整套（跟 OMC 的 agent 重复，只挑了 3 个，见下面）。
 
 **分工**：编排 / 计划 / 验证归 OMC；写代码的风格归 ponytail；设计按平台分，iOS 用 apple-design、liquid-glass-design、make-interfaces-feel-better，网页用 minimalist-ui、redesign-existing-projects（从 taste-skill 1.0.0 拷出来的），两边不混用。
 
@@ -23,7 +22,7 @@
 |---|---|
 | animation-vocabulary、apple-design、emil-design-eng、find-animation-opportunities、improve-animations、pick-ui-library、review-animations、write-swift、mobile-native | [emilkowalski/skills](https://github.com/emilkowalski/skills) 的 `skills/`。write-swift 给 Climb（Swift 6 并发、性能、Swift Testing），mobile-native 给手机上用的网页系统 |
 | minimalist-ui、redesign-existing-projects | taste-skill 1.0.0 的 `skills/minimalist-skill`、`skills/redesign-skill`。上游 2.5 已删，以后不用再更新 |
-| make-interfaces-feel-better、frontend-design-direction、accessibility、strategic-compact、liquid-glass-design | ECC 的 `skills/` 目录 |
+| make-interfaces-feel-better、frontend-design-direction、accessibility、strategic-compact、liquid-glass-design | [affaan-m/everything-claude-code](https://github.com/affaan-m/everything-claude-code)（ECC）的 `skills/` 目录 |
 | design-md | 照 [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md) 整理的（134 个品牌的 DESIGN.md） |
 | ui-rules、review-rules | 自己写的，不跟上游：界面规矩、代码审查规矩 |
 | grill-me、grilling | [mattpocock/skills](https://github.com/mattpocock/skills) 的 `skills/productivity/`（只挑了这两个，没装整套）。动手前输入 `/grill-me`，让 AI 一轮轮盘问方案，每题带推荐答案 |
@@ -89,12 +88,9 @@ cp ~/.claude/rules/*.md rules/
    claude plugin marketplace add https://github.com/Yeachan-Heo/oh-my-claudecode.git
    claude plugin marketplace add https://github.com/Leonxlnx/taste-skill.git
    claude plugin marketplace add DietrichGebert/ponytail
-   claude plugin marketplace add https://github.com/affaan-m/everything-claude-code.git
    claude plugin install oh-my-claudecode@omc
    claude plugin install taste-skill@taste-skill
    claude plugin install ponytail@ponytail
-   claude plugin install ecc@ecc
-   claude plugin disable ecc@ecc
    ```
 
    OMC 的插件来源默认跟着 GitHub 的 main 分支走，main 上可能是没正式发布的版本（2026-11 的 5.8.6 就缺了 `bridge/*.cjs` 和 `dist/`，见 [#5027](https://github.com/Yeachan-Heo/oh-my-claudecode/issues/5027)）。所以固定到正式发布的版本：在 `~/.claude/settings.json` 的 `extraKnownMarketplaces.omc.source` 里加 `"ref": "v5.29.0"`（`~/.claude/plugins/known_marketplaces.json` 里同一项也加），再跑 `claude plugin marketplace update omc` 和 `claude plugin update oh-my-claudecode@omc`。以后升级直接跑 `scripts/update-local.sh`，它会自己查最新正式版、改这个 `ref`。
@@ -133,11 +129,10 @@ cp ~/.claude/rules/*.md rules/
 
 - **自己的 skill**：SKILL.md 格式是通用的，把本仓库 `skills/` 下的 21 个文件夹拷到 `~/.codex/skills/` 就能用。
 - **ponytail**：有 Codex 版，直接装。
-- **ECC**：有官方 Codex 版，可以直接装。常用的 5 个 skill 已经跟着第一条拷过去了，所以一般不用装整个 ECC。
 - **taste-skill**：2.6 是 SKILL.md 加脚本，把上游仓库 `skills/` 下的文件夹拷进 `~/.codex/skills/` 就能用。minimalist-ui、redesign-existing-projects 已在本仓库 `skills/` 里，跟第一条一起拷过去。
 - **OMC**：只能在 Claude Code 里用。同一个作者做了 Codex 版 [oh-my-codex](https://github.com/Yeachan-Heo/oh-my-codex)（OmX），功能类似（钩子、agent 团队、HUD），但是另一个项目，得重新配。
 - **全局规则**：Codex 读的是 `~/.codex/AGENTS.md`。把本仓库 `rules/personal.md` 的内容拷进去就行，OMC 那一大段是给 Claude Code 用的，不要照搬。
-- **自动模式规则、状态栏、ECC 钩子**：Codex 没有对应的东西，不迁。
+- **自动模式规则、状态栏**：Codex 没有对应的东西，不迁。
 
 在本仓库目录里跑：
 
@@ -149,11 +144,4 @@ codex plugin marketplace add DietrichGebert/ponytail
 codex plugin add ponytail@ponytail
 npm install -g oh-my-codex
 omx setup --scope user
-```
-
-要装整个 ECC 的话再加：
-
-```bash
-codex plugin marketplace add affaan-m/everything-claude-code
-codex plugin add ecc@ecc
 ```
