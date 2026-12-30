@@ -44,7 +44,7 @@ docx、pdf、pptx、xlsx、skill-creator，以及 `skills/synced` 里的，都�
 
 `rules/skills.md` 管自动分配：先看活是小、中、大，再按类型（界面、动效、iOS、审查）挑 skill。加了新 skill，要在里面写一行什么时候用。`pick-ui-library`、`review-animations` 上游设成只能手动调用，更新脚本会去掉这个限制。
 
-代码审查看过 [open-code-review](https://github.com/alibaba/open-code-review)，没装：完整版要另接模型，免费版只是列文件加清单。取了「每个文件都要看」和部分 PHP、Swift 检查点，写进了 `review-rules`。
+代码审查：装了 [open-code-review](https://github.com/alibaba/open-code-review)（命令 `ocr`）的免费版，只在大改动时用 `ocr delegate` 列出该看哪些文件，标准还是 `review-rules`。不用 `ocr review`、`ocr scan`，那两个要另接付费模型。它的 skill 没装，免得多一个审查入口。
 
 ### 自动更新
 
@@ -114,6 +114,12 @@ cp ~/.claude/rules/*.md rules/
 
    ```bash
    mkdir -p ~/.claude/rules && cp rules/*.md ~/.claude/rules/
+   ```
+
+5. 装 `ocr`（审查大改动时列文件用，不用配模型）：
+
+   ```bash
+   npm install -g @alibaba-group/open-code-review
    ```
 
 ## 二、换成 Codex
