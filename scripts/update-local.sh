@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 在自己电脑上跑：把本仓库的 skill、agent 装到本机，插件全部升到最新。
-# 跑完重启 Claude Code，再跑一次 /oh-my-claudecode:omc-setup。
+# 每天自动跑（见 auto-update-on.sh），也可以手动跑。跑完新开的会话才生效。
 set -euo pipefail
 cd "$(dirname "$0")/.."
 conf=${CLAUDE_CONFIG_DIR:-$HOME/.claude}
@@ -16,7 +16,13 @@ retry() {
 }
 
 mkdir -p "$conf/skills" "$conf/agents"
-cp -R skills/. "$conf/skills/"
+for s in skills/*/; do
+  s=$(basename "$s")
+  # 自己写的以本机为准，不让仓库里的旧版本盖掉
+  case $s in ui-rules | review-rules) [ ! -e "$conf/skills/$s" ] || continue ;; esac
+  mkdir -p "$conf/skills/$s"
+  cp -R "skills/$s/." "$conf/skills/$s/"
+done
 cp agents/*.md "$conf/agents/"
 
 # OMC 固定在 npm 上的最新正式版（main 分支可能是没发布的半成品）
@@ -43,7 +49,7 @@ for (const [file, pick] of [
 JS
 
 retry claude plugin marketplace update
-for p in oh-my-claudecode@omc ponytail@ponytail taste-skill@taste-skill ecc@ecc; do
+for p in oh-my-claudecode@omc ponytail@ponytail taste-skill@taste-skill ecc@ecc swift-lsp@claude-plugins-official; do
   retry claude plugin update "$p" || echo "警告：$p 没更新成功" >&2
 done
 # 审查大改动时用来列文件；它自己的后台升级在 review-rules 里关了，在这里升
