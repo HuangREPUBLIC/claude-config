@@ -26,6 +26,11 @@ sync() {
 sync emilkowalski/skills skills \
   animation-vocabulary apple-design emil-design-eng find-animation-opportunities \
   improve-animations pick-ui-library review-animations write-swift mobile-native
+# 上游把这两个设成只能手动调用，去掉才能自动分配
+for s in pick-ui-library review-animations; do
+  sed '/^disable-model-invocation: true$/d' "skills/$s/SKILL.md" > "$tmp/skill.md"
+  cat "$tmp/skill.md" > "skills/$s/SKILL.md"
+done
 sync affaan-m/everything-claude-code skills \
   make-interfaces-feel-better frontend-design-direction accessibility \
   strategic-compact liquid-glass-design

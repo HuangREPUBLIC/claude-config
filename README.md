@@ -2,7 +2,7 @@
 
 记「装了什么、从哪装」。自己加的 skill 直接放在本仓库的 `skills/` 里，其余都从网上装。
 
-更新于 2026-12-27。插件最新版本：OMC 5.29.0（固定版本，见下）、ponytail 5.4.0、taste-skill 2.6.0、ECC 2.2.3（停用）。
+更新于 2026-12-30。插件最新版本：OMC 5.29.0（固定版本，见下）、ponytail 5.4.0、taste-skill 2.6.0、ECC 2.2.3（停用）。
 
 ## 装了什么
 
@@ -17,7 +17,7 @@
 
 **分工**：编排 / 计划 / 验证归 OMC；写代码的风格归 ponytail；设计按平台分，iOS 用 apple-design、liquid-glass-design、make-interfaces-feel-better，网页用 minimalist-ui、redesign-existing-projects（从 taste-skill 1.0.0 拷出来的），两边不混用。
 
-自己加的 skill：本仓库 `skills/` 下 19 个，跟本机 `~/.claude/skills/` 一样（`synced`、`learned` 不算）。
+自己加的 skill：本仓库 `skills/` 下 21 个，跟本机 `~/.claude/skills/` 一样（`synced`、`learned` 不算）。
 
 | skill | 来源（以后想更新时去这里拿） |
 |---|---|
@@ -25,6 +25,7 @@
 | minimalist-ui、redesign-existing-projects | taste-skill 1.0.0 的 `skills/minimalist-skill`、`skills/redesign-skill`。上游 2.5 已删，以后不用再更新 |
 | make-interfaces-feel-better、frontend-design-direction、accessibility、strategic-compact、liquid-glass-design | ECC 的 `skills/` 目录 |
 | design-md | 照 [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md) 整理的（134 个品牌的 DESIGN.md） |
+| ui-rules、review-rules | 自己写的，不跟上游：界面规矩、代码审查规矩 |
 | grill-me、grilling | [mattpocock/skills](https://github.com/mattpocock/skills) 的 `skills/productivity/`（只挑了这两个，没装整套）。动手前输入 `/grill-me`，让 AI 一轮轮盘问方案，每题带推荐答案 |
 
 自己加的 agent：本仓库 `agents/` 下 3 个，从 [msitarzewski/agency-agents](https://github.com/msitarzewski/agency-agents) 挑的，补 OMC 没有的产品和用户视角。`name` 改成了小写加短横线，颜色改成颜色名。
@@ -40,6 +41,10 @@ docx、pdf、pptx、xlsx、skill-creator，以及 `skills/synced` 里的，都�
 ### 全局规则
 
 自己的偏好（中文交流、怎么做事、质量、授权）写在本仓库 `rules/personal.md`，对应本机 `~/.claude/rules/personal.md`。`~/.claude/CLAUDE.md` 留空：OMC 那一大段是插件说明书，会让小活也去派 agent，2026-12-27 清掉了。`~/.claude/.omc-config.json` 里的 `"claudeMdEnabled": false` 让 `omc-setup` 不再把它写回来。
+
+`rules/skills.md` 管自动分配：先看活是小、中、大，再按类型（界面、动效、iOS、审查）挑 skill。加了新 skill，要在里面写一行什么时候用。`pick-ui-library`、`review-animations` 上游设成只能手动调用，更新脚本会去掉这个限制。
+
+代码审查看过 [open-code-review](https://github.com/alibaba/open-code-review)，没装：完整版要另接模型，免费版只是列文件加清单。取了「每个文件都要看」和部分 PHP、Swift 检查点，写进了 `review-rules`。
 
 ### 自动更新
 
@@ -68,7 +73,7 @@ rsync -a --delete --exclude .DS_Store ~/.claude/agents/ agents/
 ```
 
 ```bash
-cp ~/.claude/rules/personal.md rules/
+cp ~/.claude/rules/*.md rules/
 ```
 
 ## 一、换电脑（还用 Claude Code）
@@ -113,7 +118,7 @@ cp ~/.claude/rules/personal.md rules/
 
 ## 二、换成 Codex
 
-- **自己的 skill**：SKILL.md 格式是通用的，把本仓库 `skills/` 下的 19 个文件夹拷到 `~/.codex/skills/` 就能用。
+- **自己的 skill**：SKILL.md 格式是通用的，把本仓库 `skills/` 下的 21 个文件夹拷到 `~/.codex/skills/` 就能用。
 - **ponytail**：有 Codex 版，直接装。
 - **ECC**：有官方 Codex 版，可以直接装。常用的 5 个 skill 已经跟着第一条拷过去了，所以一般不用装整个 ECC。
 - **taste-skill**：2.6 是 SKILL.md 加脚本，把上游仓库 `skills/` 下的文件夹拷进 `~/.codex/skills/` 就能用。minimalist-ui、redesign-existing-projects 已在本仓库 `skills/` 里，跟第一条一起拷过去。
